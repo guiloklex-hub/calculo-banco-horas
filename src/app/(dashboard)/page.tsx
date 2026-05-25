@@ -94,8 +94,8 @@ export default async function DashboardPage() {
             </div>
 
             <Card>
-                <CardContent className="p-8">
-                    <div className={`text-5xl font-bold tabular-nums ${saldoClass}`}>
+                <CardContent className="p-6 sm:p-8">
+                    <div className={`text-4xl font-bold tabular-nums sm:text-5xl ${saldoClass}`}>
                         {formatarSaldo(saldoAtual)}
                     </div>
                     <p className="mt-2 text-sm text-[var(--color-muted-foreground)]">
@@ -106,12 +106,12 @@ export default async function DashboardPage() {
 
             <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Saldo do mês</CardTitle>
-                        <Calendar className="h-4 w-4 text-[var(--color-muted-foreground)]" />
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                        <CardTitle className="truncate text-sm font-medium">Saldo do mês</CardTitle>
+                        <Calendar className="h-4 w-4 shrink-0 text-[var(--color-muted-foreground)]" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tabular-nums">
+                        <div className="text-xl font-bold tabular-nums sm:text-2xl">
                             {formatarSaldo(saldoMes)}
                         </div>
                         <p className="text-xs text-[var(--color-muted-foreground)]">
@@ -121,32 +121,52 @@ export default async function DashboardPage() {
                 </Card>
 
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Maior crédito do mês</CardTitle>
-                        <TrendingUp className="h-4 w-4 text-[var(--color-success)]" />
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                        <CardTitle className="truncate text-sm font-medium">
+                            Maior crédito do mês
+                        </CardTitle>
+                        <TrendingUp className="h-4 w-4 shrink-0 text-[var(--color-success)]" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tabular-nums">
-                            {maiorCredito ? formatarSaldo(maiorCredito.saldoDiaMin) : "—"}
-                        </div>
-                        <p className="text-xs text-[var(--color-muted-foreground)]">
-                            {maiorCredito ? maiorCredito.data : "sem dados"}
-                        </p>
+                        {maiorCredito ? (
+                            <>
+                                <div className="text-xl font-bold tabular-nums sm:text-2xl">
+                                    {formatarSaldo(maiorCredito.saldoDiaMin)}
+                                </div>
+                                <p className="text-xs text-[var(--color-muted-foreground)]">
+                                    {maiorCredito.data}
+                                </p>
+                            </>
+                        ) : (
+                            <p className="text-sm text-[var(--color-muted-foreground)]">
+                                Sem dados este mês.
+                            </p>
+                        )}
                     </CardContent>
                 </Card>
 
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle className="text-sm font-medium">Maior débito do mês</CardTitle>
-                        <TrendingDown className="h-4 w-4 text-[var(--color-destructive)]" />
+                    <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+                        <CardTitle className="truncate text-sm font-medium">
+                            Maior débito do mês
+                        </CardTitle>
+                        <TrendingDown className="h-4 w-4 shrink-0 text-[var(--color-destructive)]" />
                     </CardHeader>
                     <CardContent>
-                        <div className="text-2xl font-bold tabular-nums">
-                            {maiorDebito ? formatarSaldo(maiorDebito.saldoDiaMin) : "—"}
-                        </div>
-                        <p className="text-xs text-[var(--color-muted-foreground)]">
-                            {maiorDebito ? maiorDebito.data : "sem dados"}
-                        </p>
+                        {maiorDebito ? (
+                            <>
+                                <div className="text-xl font-bold tabular-nums sm:text-2xl">
+                                    {formatarSaldo(maiorDebito.saldoDiaMin)}
+                                </div>
+                                <p className="text-xs text-[var(--color-muted-foreground)]">
+                                    {maiorDebito.data}
+                                </p>
+                            </>
+                        ) : (
+                            <p className="text-sm text-[var(--color-muted-foreground)]">
+                                Sem dados este mês.
+                            </p>
+                        )}
                     </CardContent>
                 </Card>
             </div>

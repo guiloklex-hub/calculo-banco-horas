@@ -115,7 +115,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, onSucesso }: Props) {
 
     return (
         <form onSubmit={enviar} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div className="space-y-2">
                     <Label htmlFor="data">Data</Label>
                     <Input
@@ -142,7 +142,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, onSucesso }: Props) {
                 </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-2">
                     <Label htmlFor="entrada">Entrada</Label>
                     <Input
@@ -198,7 +198,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, onSucesso }: Props) {
             )}
 
             {tipoAlmoco === "DINAMICO" && (
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-3">
                     <div className="space-y-2">
                         <Label htmlFor="almocoEntrada">Início do almoço</Label>
                         <Input

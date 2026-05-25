@@ -55,14 +55,14 @@ export default async function HistoricoPage({
 
     return (
         <div className="space-y-6">
-            <div className="flex flex-wrap items-end justify-between gap-2">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
                 <div>
                     <h1 className="text-2xl font-bold">Histórico</h1>
                     <p className="text-sm text-[var(--color-muted-foreground)]">
                         {total} registro(s) — página {page} de {totalPages}.
                     </p>
                 </div>
-                <Button asChild variant="outline">
+                <Button asChild variant="outline" className="w-full sm:w-auto">
                     <a href={csvUrl} download>
                         <Download className="mr-1 h-4 w-4" />
                         Exportar CSV
@@ -144,7 +144,7 @@ export default async function HistoricoPage({
             </Card>
 
             {totalPages > 1 && (
-                <div className="flex justify-center gap-2">
+                <div className="flex flex-wrap justify-center gap-2">
                     {page > 1 && (
                         <Button asChild variant="outline">
                             <a

@@ -6,6 +6,19 @@ Todas as mudanças notáveis deste projeto são documentadas aqui, seguindo o pa
 
 ## [Não publicado]
 
+### Mobile UX
+
+- **Dialog responsivo:** `inset-x-4` em mobile (16px margem lateral fixa), centralizado em `sm+`; resolve overflow horizontal que cortava texto e labels.
+- **Navegação mobile:** novo componente `DashboardNav` com drawer hamburguer (`Sheet`) em `< sm`, nav inline em `sm+`. Logo compactado para ícone em mobile. Resolve a quebra de "Banco de Horas" em 3 linhas.
+- **Tabela de registros:** layout dual — card-list vertical em `< md`, tabela em `md+`. Elimina scroll horizontal em mobile.
+- **Cards de métricas:** título com `truncate`, ícone com `shrink-0`, valor `text-xl sm:text-2xl`. Mensagem amigável "Sem dados este mês" quando vazio (em vez de "—").
+- **Saldo destaque:** `text-4xl sm:text-5xl` para caber bem em viewports estreitos.
+- **Touch targets:** Buttons `h-11 sm:h-10` (44px mobile, 40px desktop) — atende Apple HIG/Material Design.
+- **Anti-zoom iOS:** Input e SelectTrigger usam `text-base sm:text-sm` — previne zoom automático ao focar input.
+- **Safe-area:** `globals.css` respeita `env(safe-area-inset-bottom)` e desabilita `-webkit-text-size-adjust`.
+- **Histórico:** botão "Exportar CSV" `w-full sm:w-auto`, paginação com `flex-wrap`.
+- **RegistroForm:** grids com `gap-3` em vez de `gap-4` — menos apertado em mobile.
+
 ### Adicionado
 
 - Implementação inicial: Next.js 16 + Prisma + SQLite + Tailwind 4 + shadcn/ui.

@@ -41,7 +41,7 @@ export function RegistroDialog({ jornadaPadraoMin, inicial, label, variant = "de
                     )}
                 </Button>
             </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto">
+            <DialogContent>
                 <DialogHeader>
                     <DialogTitle>{inicial ? "Editar registro" : "Novo registro"}</DialogTitle>
                     <DialogDescription>
