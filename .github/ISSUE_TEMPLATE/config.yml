@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 🔐 Vulnerabilidade de segurança
+    url: https://github.com/guiloklex-hub/calculo-banco-horas/blob/main/SECURITY.md
+    about: Para questões de segurança, NÃO abra issue pública. Veja a política.
+  - name: 💬 Discussão / dúvida
+    url: https://github.com/guiloklex-hub/calculo-banco-horas/discussions
+    about: Perguntas de uso e ideias. Use Discussions, não Issues.

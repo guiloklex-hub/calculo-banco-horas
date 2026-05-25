@@ -1,0 +1,85 @@
+// Banco de Horas Pessoal — schema Prisma (SQLite)
+// Toda alteração aqui exige: npx prisma db push && npx prisma generate.
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = []
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Singleton com as configurações globais do usuário único.
+model Configuracoes {
+  id               String   @id @default("singleton")
+  senhaHash        String?
+  jornadaPadraoMin Int      @default(480) // 8h
+  saldoInicialMin  Int      @default(6000) // 100h
+  fusoHorario      String   @default("America/Sao_Paulo")
+  atualizadoEm     DateTime @updatedAt
+}
+
+enum TipoAlmoco {
+  FIXO
+  DINAMICO
+  SEM_ALMOCO
+}
+
+enum TipoLancamento {
+  AJUSTE_INICIAL
+  REGISTRO_DIA
+  AJUSTE_MANUAL
+}
+
+model RegistroDia {
+  id                  String     @id @default(cuid())
+  data                String     @unique // YYYY-MM-DD
+  entradaMin          Int
+  saidaMin            Int
+  tipoAlmoco          TipoAlmoco
+  almocoDuracaoMin    Int?
+  almocoEntradaMin    Int?
+  almocoSaidaMin      Int?
+  isFeriadoOuFds      Boolean    @default(false)
+  multiplicador       Float      @default(1.0)
+  jornadaPadraoDiaMin Int // snapshot — não recalcular no futuro
+  trabalhadoMin       Int
+  saldoDiaMin         Int
+  tags                String? // CSV de tags
+  notas               String?
+  criadoEm            DateTime   @default(now())
+  atualizadoEm        DateTime   @updatedAt
+
+  lancamentos LancamentoSaldo[]
+
+  @@index([criadoEm])
+}
+
+model LancamentoSaldo {
+  id            String         @id @default(cuid())
+  tipo          TipoLancamento
+  refRegistroId String?
+  deltaMin      Int
+  saldoAposMin  Int // ledger imutável
+  descricao     String?
+  criadoEm      DateTime       @default(now())
+
+  registro RegistroDia? @relation(fields: [refRegistroId], references: [id], onDelete: Cascade)
+
+  @@index([criadoEm])
+  @@index([refRegistroId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  acao       String
+  entidade   String
+  entidadeId String?
+  payload    String? // JSON serializado
+  criadoEm   DateTime @default(now())
+
+  @@index([criadoEm])
+  @@index([entidade, entidadeId])
+}

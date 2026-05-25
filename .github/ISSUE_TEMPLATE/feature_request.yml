@@ -1,0 +1,28 @@
+name: ✨ Feature Request
+description: Sugerir nova funcionalidade ou melhoria
+labels: ["feature"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qual problema esta feature resolve?
+      placeholder: "Hoje eu preciso fazer X manualmente porque..."
+    validations:
+      required: true
+  - type: textarea
+    id: solucao
+    attributes:
+      label: Solução proposta
+      description: Como você imagina que isso funcionaria?
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+      description: Outras formas de resolver o mesmo problema.
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Contexto adicional
+      description: Screenshots, links, casos de uso.

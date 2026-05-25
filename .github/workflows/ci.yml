@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    name: ci
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+
+    env:
+      DATABASE_URL: "file:./prisma/dev.db?connection_limit=1&socket_timeout=10"
+      JWT_SECRET: "ci-secret-placeholder-com-pelo-menos-32-chars-aaaaaaaaaa"
+      NODE_ENV: test
+      SERWIST_SUPPRESS_TURBOPACK_WARNING: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Cache Prisma engines
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/prisma
+            node_modules/.prisma
+          key: prisma-${{ runner.os }}-${{ matrix.node-version }}-${{ hashFiles('prisma/schema.prisma') }}
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Lint (Biome)
+        run: npx biome ci .
+
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Test (Vitest)
+        run: npx vitest run
+
+      - name: Build
+        run: npm run build

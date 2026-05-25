@@ -1,0 +1,53 @@
+name: 🐛 Bug Report
+description: Reportar comportamento incorreto
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar! Antes de continuar, confira se já existe issue aberta sobre o mesmo bug.
+  - type: textarea
+    id: descricao
+    attributes:
+      label: Descrição do bug
+      description: O que aconteceu? O que você esperava?
+      placeholder: "Ao tentar salvar um registro com almoço dinâmico, recebi erro X..."
+    validations:
+      required: true
+  - type: textarea
+    id: reproducao
+    attributes:
+      label: Passos para reproduzir
+      description: Mínimo de passos para reproduzir o problema.
+      placeholder: |
+        1. Acesse /
+        2. Clique em Novo registro
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: Comportamento esperado
+    validations:
+      required: true
+  - type: input
+    id: node
+    attributes:
+      label: Versão do Node
+      placeholder: "v20.x.x"
+    validations:
+      required: true
+  - type: input
+    id: so
+    attributes:
+      label: Sistema operacional
+      placeholder: "Ubuntu 22.04 / macOS 14 / Windows 11 WSL2"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs relevantes
+      description: Cole stack traces, logs do servidor, etc. (sem secrets!)
+      render: shell

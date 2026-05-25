@@ -1,0 +1,76 @@
+{
+    "$schema": "https://biomejs.dev/schemas/2.4.15/schema.json",
+    "vcs": {
+        "enabled": true,
+        "clientKind": "git",
+        "useIgnoreFile": true
+    },
+    "files": {
+        "ignoreUnknown": true,
+        "includes": [
+            "**",
+            "!**/node_modules",
+            "!**/.next",
+            "!**/dist",
+            "!**/coverage",
+            "!**/public",
+            "!**/prisma/dev.db*",
+            "!**/prisma/backups",
+            "!**/src/app/sw.ts",
+            "!**/src/app/globals.css"
+        ]
+    },
+    "formatter": {
+        "enabled": true,
+        "indentStyle": "space",
+        "indentWidth": 4,
+        "lineWidth": 100,
+        "lineEnding": "lf"
+    },
+    "javascript": {
+        "formatter": {
+            "quoteStyle": "double",
+            "semicolons": "always",
+            "trailingCommas": "all",
+            "arrowParentheses": "always"
+        }
+    },
+    "linter": {
+        "enabled": true,
+        "rules": {
+            "recommended": true,
+            "suspicious": {
+                "noConsole": {
+                    "level": "error",
+                    "options": {
+                        "allow": ["warn", "error"]
+                    }
+                },
+                "noExplicitAny": "error"
+            },
+            "style": {
+                "useImportType": "warn",
+                "useNodejsImportProtocol": "warn"
+            },
+            "correctness": {
+                "noUnusedVariables": "warn",
+                "noUnusedImports": "warn"
+            },
+            "complexity": {
+                "noUselessTypeConstraint": "error"
+            }
+        }
+    },
+    "overrides": [
+        {
+            "includes": ["tests/**", "**/*.test.ts", "**/*.test.tsx", "prisma/seed.ts"],
+            "linter": {
+                "rules": {
+                    "suspicious": {
+                        "noConsole": "off"
+                    }
+                }
+            }
+        }
+    ]
+}
