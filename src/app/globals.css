@@ -93,3 +93,87 @@
         outline-offset: 2px;
     }
 }
+
+@layer utilities {
+    /* Gradiente animado do hero da Ajuda. */
+    @keyframes ajuda-gradient-slide {
+        0%, 100% {
+            background-position: 0% 50%;
+        }
+        50% {
+            background-position: 100% 50%;
+        }
+    }
+    .ajuda-hero-gradient {
+        background: linear-gradient(
+            120deg,
+            var(--color-primary) 0%,
+            oklch(65% 0.18 290) 35%,
+            var(--color-primary) 70%,
+            oklch(70% 0.16 200) 100%
+        );
+        background-size: 220% 220%;
+        animation: ajuda-gradient-slide 14s ease-in-out infinite;
+    }
+
+    /* Aparição em cascata (linhas do laboratório, glossário, etc.) */
+    @keyframes ajuda-fade-in-up {
+        from {
+            opacity: 0;
+            transform: translateY(6px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    .ajuda-anim-in {
+        animation: ajuda-fade-in-up 380ms ease-out both;
+    }
+
+    /* Pulso suave para o badge "ao vivo" do laboratório. */
+    @keyframes ajuda-ping-suave {
+        0% {
+            box-shadow: 0 0 0 0 oklch(70% 0.16 145 / 0.45);
+        }
+        70% {
+            box-shadow: 0 0 0 8px oklch(70% 0.16 145 / 0);
+        }
+        100% {
+            box-shadow: 0 0 0 0 oklch(70% 0.16 145 / 0);
+        }
+    }
+    .ajuda-ping {
+        animation: ajuda-ping-suave 1.8s ease-out infinite;
+    }
+
+    /* Accordion suave usando grid-template-rows.
+       Fechado: rows 0fr. Aberto: rows 1fr. */
+    .ajuda-collapse {
+        display: grid;
+        grid-template-rows: 0fr;
+        transition: grid-template-rows 300ms ease;
+    }
+    .ajuda-collapse[data-open="true"] {
+        grid-template-rows: 1fr;
+    }
+    .ajuda-collapse > .ajuda-collapse-inner {
+        overflow: hidden;
+        min-height: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .ajuda-hero-gradient {
+            animation: none;
+        }
+        .ajuda-anim-in {
+            animation: none;
+        }
+        .ajuda-ping {
+            animation: none;
+        }
+        .ajuda-collapse {
+            transition: none;
+        }
+    }
+}

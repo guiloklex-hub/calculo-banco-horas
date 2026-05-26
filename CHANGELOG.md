@@ -6,6 +6,14 @@ Todas as mudanças notáveis deste projeto são documentadas aqui, seguindo o pa
 
 ## [Não publicado]
 
+### Adicionado — Centro de Ajuda interativo
+
+- **Nova rota `/ajuda`** com hero animado (gradiente em movimento), busca global com atalho `Ctrl+K`, e cinco seções em abas: **Tour guiado** (5 passos com progress bar), **Funcionalidades** (grid de cards expansíveis cobrindo registro de jornada, tipos de almoço, multiplicador, ledger, reconciliação, backup, etc.), **Laboratório de cálculo** (calculadora ao vivo que reusa `calcularJornada` de `src/lib/calculo.ts` e exibe a fórmula em cascata animada), **Glossário** (chips clicáveis com definições e exemplos) e **FAQ** (8 perguntas frequentes).
+- **Anti-zoom iOS e touch-friendly:** inputs com `text-base sm:text-sm`, botões `h-11 sm:h-10`. Mobile-first em 375px.
+- **Acessibilidade:** respeita `prefers-reduced-motion`, foco visível, `aria-expanded`/`aria-current` corretos.
+- **Sem novas dependências.** Animações via CSS/Tailwind puros (`@keyframes` em `globals.css`, accordion via `grid-template-rows: 0fr → 1fr`).
+- **Link "Ajuda" adicionado** no drawer mobile e na nav desktop (`dashboard-nav.tsx`).
+
 ### Corrigido — Bugs de domínio (ledger e cálculo)
 
 - **Ledger inconsistente entre create e edit/delete:** `criarRegistro` e `criarAjusteManual` agora chamam `reconciliarLedgerCompleto(tx)` ao final da transação, igualando o comportamento de `editarRegistro`/`excluirRegistro`. Antes, lançamentos inseridos com `criadoEm` fora de ordem podiam deixar saldos errados.

@@ -30,6 +30,7 @@ Você quer **registrar suas jornadas diárias** e ter **um saldo confiável** se
 - **PWA:** manifesto + service worker (Serwist). Cache `NetworkOnly` para rotas autenticadas — não vaza dados após logout.
 - **Backup local:** botão "Exportar tudo" gera JSON; "Importar" valida via Zod, mostra pré-visualização e pede confirmação antes de substituir.
 - **Auditoria automática:** toda criação/edição/exclusão grava entrada em `AuditLog`.
+- **Centro de Ajuda interativo (`/ajuda`):** tour guiado em 5 passos, **laboratório de cálculo** ao vivo (você manipula entrada/saída/almoço/multiplicador e vê a fórmula se desdobrando em cascata), grid de funcionalidades expansíveis, glossário e FAQ — com busca global (Ctrl+K).
 
 ---
 

@@ -21,6 +21,7 @@ const LINKS = [
     { href: "/", label: "Dashboard" },
     { href: "/historico", label: "Histórico" },
     { href: "/configuracoes", label: "Configurações" },
+    { href: "/ajuda", label: "Ajuda" },
 ] as const;
 
 export function DashboardNav() {
