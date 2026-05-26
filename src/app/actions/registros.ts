@@ -10,6 +10,7 @@ import {
     excluirRegistro as svcExcluir,
 } from "@/lib/registros-service";
 import { parseHoraParaMin } from "@/lib/time";
+import { getErrorInfo } from "@/lib/utils";
 import { zCriarRegistro, zEditarRegistro } from "@/lib/zod-schemas";
 import type { ResultadoAcao } from "@/types";
 
@@ -51,8 +52,8 @@ export async function criarRegistroAction(input: unknown): Promise<ResultadoAcao
         revalidatePath("/historico");
         return { sucesso: true, dado: { id: r.id } };
     } catch (err: unknown) {
-        const error = err as { code?: string; message?: string };
-        if (error.code === "DATA_DUPLICADA") {
+        const info = getErrorInfo(err);
+        if (info.code === "DATA_DUPLICADA") {
             return {
                 sucesso: false,
                 mensagem: "Já existe registro para essa data.",
@@ -60,7 +61,7 @@ export async function criarRegistroAction(input: unknown): Promise<ResultadoAcao
             };
         }
         logger.error({ err }, "Falha ao criar registro");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }
 
@@ -96,8 +97,8 @@ export async function editarRegistroAction(
         revalidatePath("/historico");
         return { sucesso: true, dado: { id } };
     } catch (err: unknown) {
-        const error = err as { code?: string; message?: string };
-        if (error.code === "DATA_DUPLICADA") {
+        const info = getErrorInfo(err);
+        if (info.code === "DATA_DUPLICADA") {
             return {
                 sucesso: false,
                 mensagem: "Já existe registro para essa data.",
@@ -105,7 +106,7 @@ export async function editarRegistroAction(
             };
         }
         logger.error({ err, id }, "Falha ao editar registro");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }
 
@@ -127,8 +128,8 @@ export async function excluirRegistroAction(id: string): Promise<ResultadoAcao> 
         revalidatePath("/historico");
         return { sucesso: true };
     } catch (err: unknown) {
-        const error = err as { message?: string };
+        const info = getErrorInfo(err);
         logger.error({ err, id }, "Falha ao excluir registro");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }

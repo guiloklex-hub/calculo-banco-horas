@@ -3,11 +3,29 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatarSaldo } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { obterSaldoAtual } from "@/lib/registros-service";
+import { MetaSemanalCard } from "./_components/meta-semanal-card";
 import { RegistroDialog } from "./_components/registro-dialog";
+import { RegistroFab } from "./_components/registro-fab";
 import { SaldoChart } from "./_components/saldo-chart";
 import { TabelaRegistros } from "./_components/tabela-registros";
 
 export const dynamic = "force-dynamic";
+
+// Janela [segunda, domingo] da semana atual — strings YYYY-MM-DD em UTC.
+function semanaAtual(): { inicio: string; fim: string } {
+    const hoje = new Date();
+    hoje.setUTCHours(0, 0, 0, 0);
+    const dow = hoje.getUTCDay(); // 0=dom, 1=seg, ..., 6=sab
+    const offsetParaSegunda = dow === 0 ? -6 : 1 - dow;
+    const segunda = new Date(hoje);
+    segunda.setUTCDate(segunda.getUTCDate() + offsetParaSegunda);
+    const domingo = new Date(segunda);
+    domingo.setUTCDate(domingo.getUTCDate() + 6);
+    return {
+        inicio: segunda.toISOString().slice(0, 10),
+        fim: domingo.toISOString().slice(0, 10),
+    };
+}
 
 export default async function DashboardPage() {
     const config = await prisma.configuracoes.findUnique({ where: { id: "singleton" } });
@@ -19,8 +37,9 @@ export default async function DashboardPage() {
     const ano = hoje.getUTCFullYear();
     const mes = String(hoje.getUTCMonth() + 1).padStart(2, "0");
     const mesAtualPrefix = `${ano}-${mes}`;
+    const { inicio: semanaInicio, fim: semanaFim } = semanaAtual();
 
-    const [registrosMes, ultimos, lancamentos90d] = await Promise.all([
+    const [registrosMes, ultimos, lancamentos90d, registrosSemana] = await Promise.all([
         prisma.registroDia.findMany({
             where: { data: { startsWith: mesAtualPrefix } },
             orderBy: { data: "asc" },
@@ -33,12 +52,31 @@ export default async function DashboardPage() {
             where: {
                 criadoEm: { gte: new Date(Date.now() - 90 * 24 * 3600 * 1000) },
             },
-            orderBy: [{ criadoEm: "asc" }, { id: "asc" }],
+            orderBy: { ordem: "asc" },
             include: { registro: { select: { data: true } } },
+        }),
+        prisma.registroDia.findMany({
+            where: { data: { gte: semanaInicio, lte: semanaFim } },
         }),
     ]);
 
     const saldoMes = registrosMes.reduce((acc, r) => acc + r.saldoDiaMin, 0);
+
+    // Meta semanal: 5 dias úteis × jornada padrão.
+    const metaSemanaMin = 5 * jornadaPadraoMin;
+    const trabalhadoSemanaMin = registrosSemana.reduce(
+        (acc, r) => acc + Math.max(0, r.trabalhadoMin),
+        0,
+    );
+    const diasUteisRegistrados = registrosSemana.filter((r) => {
+        const partes = r.data.split("-").map(Number);
+        const y = partes[0] ?? 0;
+        const m = partes[1] ?? 1;
+        const d = partes[2] ?? 1;
+        const dt = new Date(Date.UTC(y, m - 1, d));
+        const dow = dt.getUTCDay();
+        return dow >= 1 && dow <= 5;
+    }).length;
 
     // Média semanal — soma últimos 7 dias úteis (segunda a sexta) dividido por 7
     const ultimos7 = await prisma.registroDia.findMany({
@@ -73,6 +111,26 @@ export default async function DashboardPage() {
         saldoMin: l.saldoAposMin,
     }));
 
+    // Prefill para "Duplicar último": usa o registro mais recente como base mas
+    // com a data de hoje.
+    const ultimoReg = ultimos[0];
+    const prefillDuplicar = ultimoReg
+        ? {
+              data: new Date().toISOString().slice(0, 10),
+              entradaMin: ultimoReg.entradaMin,
+              saidaMin: ultimoReg.saidaMin,
+              tipoAlmoco: ultimoReg.tipoAlmoco,
+              almocoDuracaoMin: ultimoReg.almocoDuracaoMin,
+              almocoEntradaMin: ultimoReg.almocoEntradaMin,
+              almocoSaidaMin: ultimoReg.almocoSaidaMin,
+              isFeriadoOuFds: ultimoReg.isFeriadoOuFds,
+              multiplicador: ultimoReg.multiplicador,
+              jornadaPadraoDiaMin: ultimoReg.jornadaPadraoDiaMin,
+              tags: ultimoReg.tags,
+              notas: null,
+          }
+        : null;
+
     const tendenciaTexto =
         mediaSemanal >= 0
             ? "Boa! Você está acumulando saldo nos últimos dias úteis."
@@ -90,7 +148,17 @@ export default async function DashboardPage() {
                         Atualizado em tempo real conforme você registra jornadas.
                     </p>
                 </div>
-                <RegistroDialog jornadaPadraoMin={jornadaPadraoMin} />
+                <div className="flex flex-wrap gap-2">
+                    {prefillDuplicar && (
+                        <RegistroDialog
+                            jornadaPadraoMin={jornadaPadraoMin}
+                            prefill={prefillDuplicar}
+                            label="Duplicar último"
+                            variant="outline"
+                        />
+                    )}
+                    <RegistroDialog jornadaPadraoMin={jornadaPadraoMin} />
+                </div>
             </div>
 
             <Card>
@@ -104,7 +172,7 @@ export default async function DashboardPage() {
                 </CardContent>
             </Card>
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
                         <CardTitle className="truncate text-sm font-medium">Saldo do mês</CardTitle>
@@ -119,6 +187,12 @@ export default async function DashboardPage() {
                         </p>
                     </CardContent>
                 </Card>
+
+                <MetaSemanalCard
+                    trabalhadoSemanaMin={trabalhadoSemanaMin}
+                    metaSemanaMin={metaSemanaMin}
+                    diasUteisRegistrados={diasUteisRegistrados}
+                />
 
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
@@ -188,6 +262,8 @@ export default async function DashboardPage() {
                     <TabelaRegistros linhas={ultimos} jornadaPadraoMin={jornadaPadraoMin} />
                 </CardContent>
             </Card>
+
+            <RegistroFab jornadaPadraoMin={jornadaPadraoMin} />
         </div>
     );
 }

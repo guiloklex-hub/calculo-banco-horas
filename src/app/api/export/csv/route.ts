@@ -3,6 +3,7 @@ import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
 import { formatarDuracao, formatarSaldo } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { minParaHora } from "@/lib/time";
 
 export const dynamic = "force-dynamic";
@@ -16,6 +17,15 @@ function escapeCsv(v: string | number | boolean | null | undefined): string {
 
 export async function GET(req: Request) {
     await exigirSessao();
+
+    const ip = getClientIp(req.headers);
+    const rl = rateLimit(`export-csv:${ip}`, 5, 60_000);
+    if (!rl.sucesso) {
+        return NextResponse.json(
+            { mensagem: "Muitas exportações. Aguarde um minuto." },
+            { status: 429 },
+        );
+    }
 
     const { searchParams } = new URL(req.url);
     const ano = searchParams.get("ano");

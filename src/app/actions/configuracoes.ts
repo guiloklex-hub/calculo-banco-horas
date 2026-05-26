@@ -6,6 +6,7 @@ import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { getErrorInfo } from "@/lib/utils";
 import { zAlterarSenha, zConfiguracoes } from "@/lib/zod-schemas";
 import type { ResultadoAcao } from "@/types";
 
@@ -33,9 +34,9 @@ export async function alterarConfiguracoesAction(input: unknown): Promise<Result
         revalidatePath("/configuracoes");
         return { sucesso: true };
     } catch (err: unknown) {
-        const error = err as { message?: string };
+        const info = getErrorInfo(err);
         logger.error({ err }, "Falha ao alterar configuração");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }
 

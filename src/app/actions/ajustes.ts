@@ -5,6 +5,7 @@ import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { criarAjusteManual } from "@/lib/registros-service";
+import { getErrorInfo } from "@/lib/utils";
 import { zAjusteManual } from "@/lib/zod-schemas";
 import type { ResultadoAcao } from "@/types";
 
@@ -28,8 +29,8 @@ export async function criarAjusteManualAction(input: unknown): Promise<Resultado
         revalidatePath("/configuracoes");
         return { sucesso: true };
     } catch (err: unknown) {
-        const error = err as { message?: string };
+        const info = getErrorInfo(err);
         logger.error({ err }, "Falha ao criar ajuste manual");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }

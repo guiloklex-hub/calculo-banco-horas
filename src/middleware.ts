@@ -9,7 +9,13 @@ const STATIC_PREFIXES = ["/_next", "/icons", "/sw.js", "/manifest", "/favicon", 
 async function temSessaoValida(token: string | undefined): Promise<boolean> {
     if (!token) return false;
     const secret = process.env.JWT_SECRET;
-    if (!secret) return false;
+    if (!secret || secret.length < 32) {
+        // Falha fast — sem JWT_SECRET o app não pode autenticar ninguém.
+        // Lança para Next.js mostrar erro claro em vez de loop de redirect.
+        throw new Error(
+            "JWT_SECRET ausente ou muito curto (mínimo 32 chars). Gere com `openssl rand -hex 32`.",
+        );
+    }
     try {
         const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
             algorithms: ["HS256"],

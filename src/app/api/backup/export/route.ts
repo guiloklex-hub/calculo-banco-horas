@@ -1,9 +1,19 @@
 import { NextResponse } from "next/server";
 import { exportarBackupAction } from "@/app/actions/backup";
+import { getClientIp, rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
+    const ip = getClientIp(req.headers);
+    const rl = rateLimit(`backup-export:${ip}`, 3, 60_000);
+    if (!rl.sucesso) {
+        return NextResponse.json(
+            { mensagem: "Muitas exportações. Aguarde um minuto." },
+            { status: 429 },
+        );
+    }
+
     const r = await exportarBackupAction();
     if (!r.sucesso || !r.dado) {
         return NextResponse.json({ mensagem: r.mensagem ?? "Erro." }, { status: 500 });

@@ -26,6 +26,7 @@ async function main() {
     if (!existeLancamento) {
         const ajuste = await prisma.lancamentoSaldo.create({
             data: {
+                ordem: 1,
                 tipo: "AJUSTE_INICIAL",
                 deltaMin: config.saldoInicialMin,
                 saldoAposMin: config.saldoInicialMin,

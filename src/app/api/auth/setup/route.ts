@@ -3,13 +3,13 @@ import { NextResponse } from "next/server";
 import { registrarAudit } from "@/lib/audit";
 import { definirCookieSessao, emitirToken } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getClientIp, rateLimit } from "@/lib/rate-limit";
+import { getRequestContext, rateLimit } from "@/lib/rate-limit";
 import { zSetup } from "@/lib/zod-schemas";
 
 const BCRYPT_COST = 12;
 
 export async function POST(req: Request) {
-    const ip = getClientIp(req.headers);
+    const { ip, userAgent } = getRequestContext(req.headers);
     const rl = rateLimit(`setup:${ip}`, 5, 15 * 60 * 1000);
     if (!rl.sucesso) {
         return NextResponse.json({ mensagem: "Muitas tentativas." }, { status: 429 });
@@ -32,10 +32,8 @@ export async function POST(req: Request) {
 
     const config = await prisma.configuracoes.findUnique({ where: { id: "singleton" } });
     if (config?.senhaHash) {
-        return NextResponse.json(
-            { mensagem: "Senha já configurada. Use /login." },
-            { status: 409 },
-        );
+        // Não diferenciar para reduzir enumeração de estado da instância.
+        return NextResponse.json({ mensagem: "Operação não permitida." }, { status: 400 });
     }
 
     const hash = await bcrypt.hash(parsed.data.senha, BCRYPT_COST);
@@ -60,6 +58,7 @@ export async function POST(req: Request) {
         const saldoInicial = cfg?.saldoInicialMin ?? 6000;
         await prisma.lancamentoSaldo.create({
             data: {
+                ordem: 1,
                 tipo: "AJUSTE_INICIAL",
                 deltaMin: saldoInicial,
                 saldoAposMin: saldoInicial,
@@ -75,6 +74,7 @@ export async function POST(req: Request) {
         acao: "SETUP_INICIAL",
         entidade: "Configuracoes",
         entidadeId: "singleton",
+        payload: { ip, userAgent },
     });
 
     return NextResponse.json({ sucesso: true });

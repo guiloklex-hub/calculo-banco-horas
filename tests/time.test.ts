@@ -70,6 +70,11 @@ describe("calcularDuracaoBrutaMin", () => {
         expect(() => calcularDuracaoBrutaMin(-1, 60)).toThrow();
         expect(() => calcularDuracaoBrutaMin(0, 1440)).toThrow();
     });
+
+    it("lança quando entrada == saída (jornada de 0 minutos é ambígua)", () => {
+        expect(() => calcularDuracaoBrutaMin(600, 600)).toThrow(/0 minutos/);
+        expect(() => calcularDuracaoBrutaMin(0, 0)).toThrow();
+    });
 });
 
 describe("ehDataValida", () => {

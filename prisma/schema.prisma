@@ -59,10 +59,13 @@ model RegistroDia {
 
 model LancamentoSaldo {
   id            String         @id @default(cuid())
+  // Ordem cronológica monotônica do ledger. Atribuída sequencialmente pelo
+  // service dentro da transação. Determinística mesmo com criadoEm colidindo.
+  ordem         Int            @unique
   tipo          TipoLancamento
   refRegistroId String?
   deltaMin      Int
-  saldoAposMin  Int // ledger imutável
+  saldoAposMin  Int // ledger imutável (reconciliado em cada mutação)
   descricao     String?
   criadoEm      DateTime       @default(now())
 
@@ -70,6 +73,7 @@ model LancamentoSaldo {
 
   @@index([criadoEm])
   @@index([refRegistroId])
+  @@index([ordem])
 }
 
 model AuditLog {

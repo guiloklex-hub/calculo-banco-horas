@@ -34,6 +34,7 @@ export function minParaHora(min: number): string {
 /**
  * Calcula a duração bruta de uma jornada em minutos, tratando virada de meia-noite.
  * Se a saída for menor que a entrada, assume que passou da meia-noite (+1440).
+ * Se entrada == saída lança — interpretação ambígua (0 ou 24h).
  */
 export function calcularDuracaoBrutaMin(entradaMin: number, saidaMin: number): number {
     if (!Number.isInteger(entradaMin) || !Number.isInteger(saidaMin)) {
@@ -44,6 +45,9 @@ export function calcularDuracaoBrutaMin(entradaMin: number, saidaMin: number): n
     }
     if (saidaMin < 0 || saidaMin >= MINUTOS_POR_DIA) {
         throw new Error(`saidaMin fora do intervalo [0, ${MINUTOS_POR_DIA - 1}]: ${saidaMin}.`);
+    }
+    if (entradaMin === saidaMin) {
+        throw new Error("Entrada e saída iguais — jornada de 0 minutos não é aceita.");
     }
     const saidaAjustada = saidaMin < entradaMin ? saidaMin + MINUTOS_POR_DIA : saidaMin;
     return saidaAjustada - entradaMin;

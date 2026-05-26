@@ -49,3 +49,9 @@ public/workbox-*.js.map
 
 # misc
 .turbo/
+
+#DB
+prisma/*.db
+prisma/prisma/dev.db
+prisma/prisma/dev.db.bak.20260525-214552
+

@@ -33,42 +33,42 @@ export interface RegistroExistente {
     notas: string | null;
 }
 
+export type PrefillRegistro = Omit<RegistroExistente, "id">;
+
 interface Props {
     jornadaPadraoMin: number;
     inicial?: RegistroExistente;
+    prefill?: PrefillRegistro;
     onSucesso?: () => void;
 }
 
-export function RegistroForm({ jornadaPadraoMin, inicial, onSucesso }: Props) {
+export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: Props) {
     const router = useRouter();
-    const [data, setData] = useState(inicial?.data ?? new Date().toISOString().slice(0, 10));
-    const [entradaHora, setEntradaHora] = useState(
-        inicial ? minParaHora(inicial.entradaMin) : "08:30",
-    );
-    const [saidaHora, setSaidaHora] = useState(inicial ? minParaHora(inicial.saidaMin) : "17:30");
+    const base = inicial ?? prefill ?? null;
+    const [data, setData] = useState(base?.data ?? new Date().toISOString().slice(0, 10));
+    const [entradaHora, setEntradaHora] = useState(base ? minParaHora(base.entradaMin) : "08:30");
+    const [saidaHora, setSaidaHora] = useState(base ? minParaHora(base.saidaMin) : "17:30");
     const [tipoAlmoco, setTipoAlmoco] = useState<"FIXO" | "DINAMICO" | "SEM_ALMOCO">(
-        inicial?.tipoAlmoco ?? "FIXO",
+        base?.tipoAlmoco ?? "FIXO",
     );
-    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number>(
-        inicial?.almocoDuracaoMin ?? 60,
-    );
+    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number>(base?.almocoDuracaoMin ?? 60);
     const [almocoEntradaHora, setAlmocoEntradaHora] = useState(
-        inicial?.almocoEntradaMin !== null && inicial?.almocoEntradaMin !== undefined
-            ? minParaHora(inicial.almocoEntradaMin)
+        base?.almocoEntradaMin !== null && base?.almocoEntradaMin !== undefined
+            ? minParaHora(base.almocoEntradaMin)
             : "12:00",
     );
     const [almocoSaidaHora, setAlmocoSaidaHora] = useState(
-        inicial?.almocoSaidaMin !== null && inicial?.almocoSaidaMin !== undefined
-            ? minParaHora(inicial.almocoSaidaMin)
+        base?.almocoSaidaMin !== null && base?.almocoSaidaMin !== undefined
+            ? minParaHora(base.almocoSaidaMin)
             : "13:00",
     );
-    const [isFeriadoOuFds, setIsFeriadoOuFds] = useState(inicial?.isFeriadoOuFds ?? false);
-    const [multiplicador, setMultiplicador] = useState<number>(inicial?.multiplicador ?? 1.0);
+    const [isFeriadoOuFds, setIsFeriadoOuFds] = useState(base?.isFeriadoOuFds ?? false);
+    const [multiplicador, setMultiplicador] = useState<number>(base?.multiplicador ?? 1.0);
     const [jornadaPadrao, setJornadaPadrao] = useState<number>(
-        inicial?.jornadaPadraoDiaMin ?? jornadaPadraoMin,
+        base?.jornadaPadraoDiaMin ?? jornadaPadraoMin,
     );
-    const [tags, setTags] = useState(inicial?.tags ?? "");
-    const [notas, setNotas] = useState(inicial?.notas ?? "");
+    const [tags, setTags] = useState(base?.tags ?? "");
+    const [notas, setNotas] = useState(base?.notas ?? "");
     const [carregando, setCarregando] = useState(false);
     const [forcar, setForcar] = useState(false);
 

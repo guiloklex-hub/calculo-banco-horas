@@ -6,6 +6,34 @@ Todas as mudanças notáveis deste projeto são documentadas aqui, seguindo o pa
 
 ## [Não publicado]
 
+### Corrigido — Bugs de domínio (ledger e cálculo)
+
+- **Ledger inconsistente entre create e edit/delete:** `criarRegistro` e `criarAjusteManual` agora chamam `reconciliarLedgerCompleto(tx)` ao final da transação, igualando o comportamento de `editarRegistro`/`excluirRegistro`. Antes, lançamentos inseridos com `criadoEm` fora de ordem podiam deixar saldos errados.
+- **Race condition em criação duplicada:** erro `P2002` (UNIQUE constraint do campo `data`) agora é mapeado para `DATA_DUPLICADA` no service, com mensagem amigável em vez de "Erro inesperado".
+- **Jornada de 0 minutos aceita silenciosamente:** `calcularDuracaoBrutaMin` agora lança quando entrada == saída — evita registro de "trabalhei 0 min" por erro de digitação.
+- **Type assertion frágil em catch blocks:** substituído `err as { code?: string; message?: string }` por helper `getErrorInfo()` em `src/lib/utils.ts` com narrowing seguro.
+
+### Adicionado — Schema
+
+- **Campo `ordem Int @unique`** em `LancamentoSaldo`: ordenação monotônica determinística do ledger. Atribuído sequencialmente pelo service dentro da transação. Resolve a inconsistência da função pura `reconciliarLedger`, que já esperava o campo.
+- **Index `@@index([ordem])`** para reconciliação rápida.
+
+### Corrigido — Segurança
+
+- **Login não diferencia mais "senha não configurada" de "senha incorreta":** ambas retornam 401 "Credenciais inválidas". Adicionado `DUMMY_HASH` para equalizar timing quando setup está ausente (fechamento de timing oracle).
+- **Setup retorna mensagem genérica** "Operação não permitida" (400) em vez de "Senha já configurada. Use /login." (409) — reduz enumeração de estado.
+- **Logout exige sessão e tem rate-limit** (10/min por IP); requisições sem cookie válido retornam sucesso idempotente sem registrar audit.
+- **Middleware falha-fast** se `JWT_SECRET` estiver ausente/curto (`< 32 chars`), em vez de redirecionar em loop.
+- **Audit captura User-Agent** (truncado a 256 chars) em login, setup, logout.
+- **Rate-limit em exports:** `/api/export/csv` (5/min) e `/api/backup/export` (3/min) por IP.
+
+### Adicionado — UX
+
+- **FAB "Registrar jornada agora"** (botão flutuante) no dashboard com saída prefilled = horário atual.
+- **"Duplicar último"** no header do dashboard: abre dialog com os campos do último registro e data = hoje.
+- **Card "Meta da semana"** com barra de progresso e saldo da semana corrente (segunda a domingo).
+- **Health check rico** em `/api/health`: latência DB, contagem de registros/lançamentos, versão, uso de memória, header `X-Response-Time`.
+
 ### Mobile UX
 
 - **Dialog responsivo:** `inset-x-4` em mobile (16px margem lateral fixa), centralizado em `sm+`; resolve overflow horizontal que cortava texto e labels.

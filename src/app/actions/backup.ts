@@ -6,6 +6,7 @@ import { exigirSessao } from "@/lib/auth";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { reconciliarLedgerCompleto } from "@/lib/registros-service";
+import { getErrorInfo } from "@/lib/utils";
 import { type BackupExport, zBackupExport } from "@/lib/zod-schemas";
 import type { ResultadoAcao } from "@/types";
 
@@ -152,9 +153,12 @@ export async function importarBackupAction(
                 mapaDataParaId.set(reg.data, novo.id);
             }
 
-            for (const lanc of dados.lancamentos) {
+            for (let i = 0; i < dados.lancamentos.length; i++) {
+                const lanc = dados.lancamentos[i];
+                if (!lanc) continue;
                 await tx.lancamentoSaldo.create({
                     data: {
+                        ordem: i + 1,
                         tipo: lanc.tipo,
                         refRegistroId: lanc.refData
                             ? (mapaDataParaId.get(lanc.refData) ?? null)
@@ -188,8 +192,8 @@ export async function importarBackupAction(
             },
         };
     } catch (err: unknown) {
-        const error = err as { message?: string };
+        const info = getErrorInfo(err);
         logger.error({ err }, "Falha ao importar backup");
-        return { sucesso: false, mensagem: error.message ?? "Erro inesperado." };
+        return { sucesso: false, mensagem: info.message };
     }
 }

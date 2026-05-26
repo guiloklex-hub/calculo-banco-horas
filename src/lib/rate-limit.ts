@@ -71,3 +71,13 @@ export function getClientIp(headers: Headers): string {
 export function _resetRateLimitStore(): void {
     STORE.clear();
 }
+
+/**
+ * Extrai contexto da requisição para auditoria — IP + User-Agent normalizado.
+ * UA truncado a 256 chars para não inflar audit log.
+ */
+export function getRequestContext(headers: Headers): { ip: string; userAgent: string } {
+    const ip = getClientIp(headers);
+    const ua = headers.get("user-agent")?.slice(0, 256) ?? "unknown";
+    return { ip, userAgent: ua };
+}
