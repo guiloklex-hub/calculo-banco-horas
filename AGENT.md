@@ -220,7 +220,56 @@ public/
 
 ---
 
-## 12. Checklist de PR
+## 12. Mobile / Responsividade — boas práticas
+
+O sistema é **PWA single-user** e na prática vai rodar muito no celular. **Mobile-first não é negociável.** Toda mudança de UI tem que ser testada em viewport ~360–400px.
+
+### Breakpoints e abordagem
+
+- Breakpoint primário: **`sm` (640px)**. Mobile = `< sm`, desktop = `≥ sm`.
+- Stack secundário: `md` (768px) para layouts mais complexos (ex.: tabela vs card-list).
+- Escreva **mobile-first**: a classe base é para mobile, prefixos `sm:`, `md:` para refinar em telas maiores. Nunca o contrário.
+
+### Padrões obrigatórios
+
+1. **Touch targets ≥ 44px em mobile.** Botões do projeto já usam `h-11 sm:h-10` por padrão; `size="icon"` é `h-11 w-11 sm:h-10 sm:w-10`. Nunca encolher abaixo disso em mobile sem justificativa (ícones em barras densas usam `size="sm"` que é `h-9 sm:h-8` — limite inferior).
+2. **Anti-zoom iOS:** todo `<input>` e `SelectTrigger` precisa de `font-size ≥ 16px` em mobile. Os componentes `Input` e `Select` do projeto já aplicam `text-base sm:text-sm`. **Nunca** sobrescreva para `text-sm` direto em mobile — o Safari dá zoom automático no foco.
+3. **Dialog não pode estourar a viewport.** Use o `DialogContent` do projeto: ele já aplica `inset-x-4` em mobile (16px margem fixa lateral) e centraliza só em `sm+`. **Não** acrescente `max-w-*` que ultrapasse `calc(100vw-2rem)` em mobile.
+4. **Tabelas com 4+ colunas exigem layout dual.** Padrão no projeto: `flex flex-col gap-3 md:hidden` para card-list mobile + `hidden md:block` para tabela. Veja [src/app/(dashboard)/_components/tabela-registros.tsx](src/app/(dashboard)/_components/tabela-registros.tsx). **Nunca** confie só em `overflow-x-auto` para tabelas largas.
+5. **Navegação principal:** drawer (componente `Sheet` em [src/components/ui/sheet.tsx](src/components/ui/sheet.tsx)) em mobile, nav inline em `sm+`. Padrão de referência: [src/app/(dashboard)/_components/dashboard-nav.tsx](src/app/(dashboard)/_components/dashboard-nav.tsx). Não adicione links direto no header sem passar pelo `DashboardNav`.
+6. **Tipografia responsiva:** títulos grandes (`text-4xl+`) sempre com escala — ex.: `text-4xl sm:text-5xl`. Valores de cards de métrica: `text-xl sm:text-2xl`. Card titles longos: adicionar `truncate` no `CardTitle` e `shrink-0` em ícones adjacentes para evitar squash.
+7. **Grids dentro de formulários:** `gap-3` em mobile, `gap-4` só se houver respiro. Para dois inputs `time`/`number` lado a lado: `grid-cols-2 gap-3` é ok; para campos mais largos (data + label longo): `grid-cols-1 sm:grid-cols-2`.
+8. **Botões de ação principal** (CSV, "Exportar", etc.) em listas/headers: `w-full sm:w-auto` para ocupar largura em mobile e voltar a auto em desktop.
+9. **Paginação e wrappers horizontais** sempre com `flex-wrap` — nunca confiar que cabe em 360px.
+10. **Safe-area iOS:** o `globals.css` já aplica `padding-bottom: env(safe-area-inset-bottom)` no `body` e `-webkit-text-size-adjust: 100%` no `html`. Quaisquer elementos `fixed`/`sticky` no fundo da tela devem respeitar `env(safe-area-inset-bottom)` no próprio padding.
+11. **Empty states amigáveis:** em mobile, "—" sozinho confunde. Use mensagens curtas como "Sem dados este mês." em vez de glifos isolados.
+12. **Ícones com texto longo** em `CardHeader flex-row justify-between`: sempre `gap-2` + `shrink-0` no ícone + `truncate` no título.
+
+### Componentes a reutilizar (mobile-aware)
+
+| Para… | Use | Onde |
+|---|---|---|
+| Modal/dialog | `DialogContent` | [src/components/ui/dialog.tsx](src/components/ui/dialog.tsx) |
+| Drawer lateral mobile | `Sheet` + `SheetContent side="left"` | [src/components/ui/sheet.tsx](src/components/ui/sheet.tsx) |
+| Botão (touch-friendly) | `Button` (default ou size icon) | [src/components/ui/button.tsx](src/components/ui/button.tsx) |
+| Input/Select (sem zoom iOS) | `Input` e `Select` do projeto | [src/components/ui/input.tsx](src/components/ui/input.tsx) · [src/components/ui/select.tsx](src/components/ui/select.tsx) |
+| Navegação mobile | `DashboardNav` | [src/app/(dashboard)/_components/dashboard-nav.tsx](src/app/(dashboard)/_components/dashboard-nav.tsx) |
+| Tabela com dual-layout | padrão de `TabelaRegistros` | [src/app/(dashboard)/_components/tabela-registros.tsx](src/app/(dashboard)/_components/tabela-registros.tsx) |
+
+### Como testar
+
+Antes de marcar uma mudança de UI como pronta, abra o Chrome DevTools → Responsive → testar em:
+
+1. **iPhone SE (375×667)** — viewport pequeno comum.
+2. **iPhone 12 Pro (390×844)** — referência iOS.
+3. **Pixel 7 (412×915)** — referência Android.
+4. **Desktop (≥ 1024px)** — não regredir.
+
+Verifique: header não quebra, modais ficam com margem 16px lateral, nenhum texto cortado horizontalmente, scroll horizontal só onde for explicitamente esperado, touch areas ≥ 44px.
+
+---
+
+## 13. Checklist de PR
 
 Antes de abrir PR / merge:
 
@@ -234,12 +283,14 @@ Antes de abrir PR / merge:
 - [ ] Toda Route Handler privada chama `exigirSessao()`
 - [ ] Endpoints públicos têm `rateLimit()`
 - [ ] Datas em fuso `America/Sao_Paulo` ou UTC explícito
+- [ ] Mudou UI? Testou em 375×667 (iPhone SE) — header, modal e tabelas ok?
+- [ ] Mudou UI? Touch targets ≥ 44px em mobile? Inputs/Selects com `text-base` em mobile?
 - [ ] Schema mudou? Atualizou doc no `AGENT.md` + `CHANGELOG.md`?
 - [ ] Feature nova? README está atualizado?
 
 ---
 
-## 13. Diretrizes adicionais
+## 14. Diretrizes adicionais
 
 - Sempre fale em **Português do Brasil** com o usuário.
 - Não criar arquivos `.md` extras (planning docs, notas) — usar apenas `README.md`, `AGENT.md`, `CHANGELOG.md`, `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`.
