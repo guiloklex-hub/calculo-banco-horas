@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
-import { formatarDuracao, formatarSaldo } from "@/lib/format";
+import { formatarDuracao, formatarSaldo, formatarDataBR } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
+import { obterDadosExportacao } from "@/lib/export-service";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { minParaHora } from "@/lib/time";
 
@@ -31,19 +32,15 @@ export async function GET(req: Request) {
     const ano = searchParams.get("ano");
     const mes = searchParams.get("mes");
 
-    const where: { data?: { startsWith: string } } = {};
-    if (ano && /^\d{4}$/.test(ano)) {
-        if (mes && /^(0[1-9]|1[0-2])$/.test(mes)) {
-            where.data = { startsWith: `${ano}-${mes}` };
-        } else {
-            where.data = { startsWith: ano };
-        }
-    }
-
-    const registros = await prisma.registroDia.findMany({
-        where,
-        orderBy: { data: "asc" },
-    });
+    const {
+        saldoAnterior,
+        registros,
+        ajustes,
+        totalTrabalhadoMin,
+        totalSaldoDiaMin,
+        totalAjustesMin,
+        saldoFinal,
+    } = await obterDadosExportacao(ano, mes);
 
     const header = [
         "data",
@@ -60,7 +57,13 @@ export async function GET(req: Request) {
         "notas",
     ].join(",");
 
-    const linhas = registros.map((r) => {
+    const linhas: string[] = [];
+
+    if (ano) {
+        linhas.push(`"SALDO ANTERIOR",,,,,,,,,${escapeCsv(formatarSaldo(saldoAnterior))},,`);
+    }
+
+    registros.forEach((r) => {
         const almocoMin =
             r.tipoAlmoco === "FIXO"
                 ? (r.almocoDuracaoMin ?? 0)
@@ -69,7 +72,7 @@ export async function GET(req: Request) {
                     r.almocoEntradaMin !== null
                   ? r.almocoSaidaMin - r.almocoEntradaMin
                   : 0;
-        return [
+        linhas.push([
             r.data,
             minParaHora(r.entradaMin),
             minParaHora(r.saidaMin),
@@ -82,10 +85,28 @@ export async function GET(req: Request) {
             formatarSaldo(r.saldoDiaMin),
             r.tags ?? "",
             r.notas ?? "",
-        ]
-            .map(escapeCsv)
-            .join(",");
+        ].map(escapeCsv).join(","));
     });
+
+    ajustes.forEach((a) => {
+        linhas.push([
+            a.criadoEm.toISOString().slice(0, 10),
+            "-",
+            "-",
+            "-",
+            "-",
+            "-",
+            "-",
+            "-",
+            "-",
+            formatarSaldo(a.deltaMin),
+            "",
+            "AJUSTE: " + (a.descricao ?? ""),
+        ].map(escapeCsv).join(","));
+    });
+
+    linhas.push(`"TOTAIS DO PERÍODO",,,,,,,,,${escapeCsv(formatarSaldo(totalSaldoDiaMin))},,`);
+    linhas.push(`"SALDO FINAL",,,,,,,,,${escapeCsv(formatarSaldo(saldoFinal))},,`);
 
     const csv = `﻿${header}\n${linhas.join("\n")}\n`;
 

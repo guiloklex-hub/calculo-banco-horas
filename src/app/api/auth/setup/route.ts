@@ -55,7 +55,7 @@ export async function POST(req: Request) {
     });
     if (!existeAjusteInicial) {
         const cfg = await prisma.configuracoes.findUnique({ where: { id: "singleton" } });
-        const saldoInicial = cfg?.saldoInicialMin ?? 6000;
+        const saldoInicial = cfg?.saldoInicialMin ?? 0;
         await prisma.lancamentoSaldo.create({
             data: {
                 ordem: 1,

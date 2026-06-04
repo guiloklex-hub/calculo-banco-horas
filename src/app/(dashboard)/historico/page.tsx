@@ -48,7 +48,10 @@ export default async function HistoricoPage({
         }),
     ]);
 
-    const csvUrl = `/api/export/csv${prefix ? `?${ano ? `ano=${ano}` : ""}${mes ? `&mes=${mes}` : ""}` : ""}`;
+    const queryStr = prefix ? `?${ano ? `ano=${ano}` : ""}${mes ? `&mes=${mes}` : ""}` : "";
+    const csvUrl = `/api/export/csv${queryStr}`;
+    const xlsxUrl = `/api/export/xlsx${queryStr}`;
+    const pdfUrl = `/api/export/pdf${queryStr}`;
 
     const anoAtual = new Date().getUTCFullYear();
     const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -62,12 +65,26 @@ export default async function HistoricoPage({
                         {total} registro(s) — página {page} de {totalPages}.
                     </p>
                 </div>
-                <Button asChild variant="outline" className="w-full sm:w-auto">
-                    <a href={csvUrl} download>
-                        <Download className="mr-1 h-4 w-4" />
-                        Exportar CSV
-                    </a>
-                </Button>
+                <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                        <a href={csvUrl} download>
+                            <Download className="mr-1 h-4 w-4" />
+                            CSV
+                        </a>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                        <a href={xlsxUrl} download>
+                            <Download className="mr-1 h-4 w-4" />
+                            Excel
+                        </a>
+                    </Button>
+                    <Button asChild variant="outline" className="w-full sm:w-auto">
+                        <a href={pdfUrl} download>
+                            <Download className="mr-1 h-4 w-4" />
+                            PDF
+                        </a>
+                    </Button>
+                </div>
             </div>
 
             <Card>

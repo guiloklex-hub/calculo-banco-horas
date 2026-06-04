@@ -15,7 +15,7 @@ interface Props {
 
 export function ConfiguracoesForm({ jornadaPadraoMin, fusoHorario }: Props) {
     const router = useRouter();
-    const [jornada, setJornada] = useState(jornadaPadraoMin);
+    const [jornada, setJornada] = useState<number | "">(jornadaPadraoMin);
     const [fuso, setFuso] = useState(fusoHorario);
     const [carregando, setCarregando] = useState(false);
 
@@ -23,7 +23,7 @@ export function ConfiguracoesForm({ jornadaPadraoMin, fusoHorario }: Props) {
         e.preventDefault();
         setCarregando(true);
         const r = await alterarConfiguracoesAction({
-            jornadaPadraoMin: jornada,
+            jornadaPadraoMin: Number(jornada) || 0,
             fusoHorario: fuso,
         });
         setCarregando(false);
@@ -46,11 +46,11 @@ export function ConfiguracoesForm({ jornadaPadraoMin, fusoHorario }: Props) {
                     max={1440}
                     step={5}
                     value={jornada}
-                    onChange={(e) => setJornada(Number(e.target.value))}
+                    onChange={(e) => setJornada(e.target.value === "" ? "" : Number(e.target.value))}
                     required
                 />
                 <p className="text-xs text-[var(--color-muted-foreground)]">
-                    {(jornada / 60).toFixed(1)} horas — afeta apenas registros novos.
+                    {((Number(jornada) || 0) / 60).toFixed(1)} horas — afeta apenas registros novos.
                 </p>
             </div>
 

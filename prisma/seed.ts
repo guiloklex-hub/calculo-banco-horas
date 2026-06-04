@@ -9,7 +9,7 @@ async function main() {
         create: {
             id: "singleton",
             jornadaPadraoMin: 480,
-            saldoInicialMin: 6000,
+            saldoInicialMin: 0,
             fusoHorario: "America/Sao_Paulo",
         },
     });

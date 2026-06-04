@@ -14,6 +14,12 @@ Todas as mudanças notáveis deste projeto são documentadas aqui, seguindo o pa
 - **Sem novas dependências.** Animações via CSS/Tailwind puros (`@keyframes` em `globals.css`, accordion via `grid-template-rows: 0fr → 1fr`).
 - **Link "Ajuda" adicionado** no drawer mobile e na nav desktop (`dashboard-nav.tsx`).
 
+### Adicionado — Exportação Avançada
+
+- **Nova rota `/api/export/xlsx`**: Gera planilhas Excel estruturadas e estilizadas para uso em RH, incluindo resumo de totais no período.
+- **Nova rota `/api/export/pdf`**: Gera relatórios em PDF elegantes e formatados em modo paisagem, prontos para impressão ou envio.
+- O botão de exportar no Histórico agora disponibiliza as três opções em um layout responsivo (`CSV`, `Excel`, `PDF`).
+
 ### Corrigido — Bugs de domínio (ledger e cálculo)
 
 - **Ledger inconsistente entre create e edit/delete:** `criarRegistro` e `criarAjusteManual` agora chamam `reconciliarLedgerCompleto(tx)` ao final da transação, igualando o comportamento de `editarRegistro`/`excluirRegistro`. Antes, lançamentos inseridos com `criadoEm` fora de ordem podiam deixar saldos errados.

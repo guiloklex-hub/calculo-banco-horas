@@ -16,7 +16,7 @@ model Configuracoes {
   id               String   @id @default("singleton")
   senhaHash        String?
   jornadaPadraoMin Int      @default(480) // 8h
-  saldoInicialMin  Int      @default(6000) // 100h
+  saldoInicialMin  Int      @default(0) // 0h
   fusoHorario      String   @default("America/Sao_Paulo")
   atualizadoEm     DateTime @updatedAt
 }

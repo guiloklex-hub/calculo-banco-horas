@@ -51,7 +51,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
     const [tipoAlmoco, setTipoAlmoco] = useState<"FIXO" | "DINAMICO" | "SEM_ALMOCO">(
         base?.tipoAlmoco ?? "FIXO",
     );
-    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number>(base?.almocoDuracaoMin ?? 60);
+    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number | "">(base?.almocoDuracaoMin ?? 60);
     const [almocoEntradaHora, setAlmocoEntradaHora] = useState(
         base?.almocoEntradaMin !== null && base?.almocoEntradaMin !== undefined
             ? minParaHora(base.almocoEntradaMin)
@@ -64,7 +64,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
     );
     const [isFeriadoOuFds, setIsFeriadoOuFds] = useState(base?.isFeriadoOuFds ?? false);
     const [multiplicador, setMultiplicador] = useState<number>(base?.multiplicador ?? 1.0);
-    const [jornadaPadrao, setJornadaPadrao] = useState<number>(
+    const [jornadaPadrao, setJornadaPadrao] = useState<number | "">(
         base?.jornadaPadraoDiaMin ?? jornadaPadraoMin,
     );
     const [tags, setTags] = useState(base?.tags ?? "");
@@ -81,12 +81,12 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                 entradaHora,
                 saidaHora,
                 tipoAlmoco,
-                almocoDuracaoMin: tipoAlmoco === "FIXO" ? almocoDuracaoMin : null,
+                almocoDuracaoMin: tipoAlmoco === "FIXO" ? (Number(almocoDuracaoMin) || 0) : null,
                 almocoEntradaHora: tipoAlmoco === "DINAMICO" ? almocoEntradaHora : null,
                 almocoSaidaHora: tipoAlmoco === "DINAMICO" ? almocoSaidaHora : null,
                 isFeriadoOuFds,
                 multiplicador,
-                jornadaPadraoDiaMin: jornadaPadrao,
+                jornadaPadraoDiaMin: Number(jornadaPadrao) || 0,
                 tags: tags.trim() || null,
                 notas: notas.trim() || null,
                 forcar,
@@ -136,7 +136,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                         max={1440}
                         step={5}
                         value={jornadaPadrao}
-                        onChange={(e) => setJornadaPadrao(Number(e.target.value))}
+                        onChange={(e) => setJornadaPadrao(e.target.value === "" ? "" : Number(e.target.value))}
                         required
                     />
                 </div>
@@ -191,7 +191,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                         min={0}
                         max={720}
                         value={almocoDuracaoMin}
-                        onChange={(e) => setAlmocoDuracaoMin(Number(e.target.value))}
+                        onChange={(e) => setAlmocoDuracaoMin(e.target.value === "" ? "" : Number(e.target.value))}
                         required
                     />
                 </div>

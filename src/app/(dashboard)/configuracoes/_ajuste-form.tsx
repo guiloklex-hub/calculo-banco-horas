@@ -10,7 +10,8 @@ import { Label } from "@/components/ui/label";
 
 export function AjusteForm() {
     const router = useRouter();
-    const [deltaMin, setDeltaMin] = useState<number>(0);
+    const [deltaAbs, setDeltaAbs] = useState<number | "">(0);
+    const [tipoAjuste, setTipoAjuste] = useState<"positivo" | "negativo">("positivo");
     const [descricao, setDescricao] = useState("");
     const [carregando, setCarregando] = useState(false);
 
@@ -20,15 +21,19 @@ export function AjusteForm() {
             toast.error("Descrição é obrigatória.");
             return;
         }
+        
+        const deltaValue = Number(deltaAbs) || 0;
+        const finalDeltaMin = tipoAjuste === "positivo" ? deltaValue : -deltaValue;
+
         setCarregando(true);
-        const r = await criarAjusteManualAction({ deltaMin, descricao: descricao.trim() });
+        const r = await criarAjusteManualAction({ deltaMin: finalDeltaMin, descricao: descricao.trim() });
         setCarregando(false);
         if (!r.sucesso) {
             toast.error(r.mensagem ?? "Erro.");
             return;
         }
         toast.success("Ajuste registrado.");
-        setDeltaMin(0);
+        setDeltaAbs(0);
         setDescricao("");
         router.refresh();
     }
@@ -36,18 +41,39 @@ export function AjusteForm() {
     return (
         <form onSubmit={enviar} className="space-y-4">
             <div className="space-y-2">
-                <Label htmlFor="delta">Delta (minutos — positivo ou negativo)</Label>
+                <Label>Tipo de Ajuste</Label>
+                <div className="flex gap-2">
+                    <Button
+                        type="button"
+                        variant={tipoAjuste === "positivo" ? "default" : "outline"}
+                        onClick={() => setTipoAjuste("positivo")}
+                        className="flex-1"
+                    >
+                        Positivo (+)
+                    </Button>
+                    <Button
+                        type="button"
+                        variant={tipoAjuste === "negativo" ? "default" : "outline"}
+                        onClick={() => setTipoAjuste("negativo")}
+                        className="flex-1"
+                    >
+                        Negativo (-)
+                    </Button>
+                </div>
+            </div>
+            <div className="space-y-2">
+                <Label htmlFor="delta">Delta (em minutos)</Label>
                 <Input
                     id="delta"
                     type="number"
-                    value={deltaMin}
-                    onChange={(e) => setDeltaMin(Number(e.target.value))}
+                    value={deltaAbs}
+                    onChange={(e) => setDeltaAbs(e.target.value === "" ? "" : Number(e.target.value))}
                     required
-                    min={-100000}
+                    min={0}
                     max={100000}
                 />
                 <p className="text-xs text-[var(--color-muted-foreground)]">
-                    Equivale a {(deltaMin / 60).toFixed(2)} hora(s).
+                    Equivale a {((Number(deltaAbs) || 0) / 60).toFixed(2)} hora(s).
                 </p>
             </div>
             <div className="space-y-2">

@@ -15,7 +15,9 @@ export type AcaoAudit =
     | "LEDGER_RECONCILIADO"
     | "BACKUP_EXPORTADO"
     | "BACKUP_IMPORTADO"
-    | "EXPORTOU_CSV";
+    | "EXPORTOU_CSV"
+    | "EXPORTOU_XLSX"
+    | "EXPORTOU_PDF";
 
 export interface RegistroAudit {
     acao: AcaoAudit;
