@@ -18,7 +18,7 @@ export function caminhoDoBanco(
     url: string = process.env.DATABASE_URL || DATABASE_URL_PADRAO,
     raiz: string = process.cwd(),
 ): string {
-    const semPrefixo = url.replace(/^file:/, "").split("?")[0];
+    const [semPrefixo = ""] = url.replace(/^file:/, "").split("?");
     if (semPrefixo === ":memory:" || path.isAbsolute(semPrefixo)) {
         return semPrefixo;
     }
