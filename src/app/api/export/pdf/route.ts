@@ -38,7 +38,6 @@ export async function GET(req: Request) {
         saldoFinal,
     } = await obterDadosExportacao(ano, mes);
 
-
     const fonts = {
         Roboto: {
             normal: path.join(
@@ -289,7 +288,6 @@ export async function GET(req: Request) {
             },
         },
     };
-
 
     const pdfDoc = pdfmake.createPdf(docDefinition);
 
