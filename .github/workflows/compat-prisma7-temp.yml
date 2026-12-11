@@ -1,0 +1,46 @@
+# TEMPORÁRIO: teste de compatibilidade do banco Prisma 6 -> Prisma 7.
+name: compat-prisma7
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  compat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: "file:./prisma/dev.db?connection_limit=1&socket_timeout=10"
+      JWT_SECRET: "ci-only-secret-not-used-in-production-0123456789"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          path: v6
+      - uses: actions/checkout@v7
+        with:
+          path: v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Banco criado pelo Prisma 6 (main)
+        working-directory: v6
+        run: |
+          npm ci
+          npx prisma db push --skip-generate
+          npx tsx prisma/seed.ts
+          find prisma -name 'dev.db' -print
+      - name: Abrir o mesmo banco com o Prisma 7 (PR)
+        run: |
+          DB=$(cd v6 && find prisma -name 'dev.db' | head -1)
+          echo "arquivo do Prisma 6: $DB"
+          mkdir -p "v7/$(dirname "$DB")"
+          cp "v6/$DB" "v7/$DB"
+          cd v7
+          npm ci
+          npx prisma db push
+          npx tsx scripts/compat-prisma7.ts
+          sqlite3 "$DB" "select typeof(criadoEm), criadoEm from LancamentoSaldo; select typeof(criadoEm), criadoEm from AuditLog;"
