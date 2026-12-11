@@ -1,4 +1,5 @@
 const pdfmake = require("pdfmake");
+
 import { NextResponse } from "next/server";
 import path from "path";
 import { registrarAudit } from "@/lib/audit";
@@ -37,12 +38,22 @@ export async function GET(req: Request) {
         saldoFinal,
     } = await obterDadosExportacao(ano, mes);
 
+
     const fonts = {
         Roboto: {
-            normal: path.join(process.cwd(), "node_modules/pdfmake/fonts/Roboto/Roboto-Regular.ttf"),
+            normal: path.join(
+                process.cwd(),
+                "node_modules/pdfmake/fonts/Roboto/Roboto-Regular.ttf",
+            ),
             bold: path.join(process.cwd(), "node_modules/pdfmake/fonts/Roboto/Roboto-Medium.ttf"),
-            italics: path.join(process.cwd(), "node_modules/pdfmake/fonts/Roboto/Roboto-Italic.ttf"),
-            bolditalics: path.join(process.cwd(), "node_modules/pdfmake/fonts/Roboto/Roboto-MediumItalic.ttf"),
+            italics: path.join(
+                process.cwd(),
+                "node_modules/pdfmake/fonts/Roboto/Roboto-Italic.ttf",
+            ),
+            bolditalics: path.join(
+                process.cwd(),
+                "node_modules/pdfmake/fonts/Roboto/Roboto-MediumItalic.ttf",
+            ),
         },
     };
 
@@ -64,19 +75,32 @@ export async function GET(req: Request) {
     ];
 
     let i = 0;
-    
+
     if (ano) {
         bodyTable.push([
-            { text: "SALDO ANTERIOR", colSpan: 6, alignment: "right", bold: true, fontSize: 9, fillColor: "#e5e7eb" },
-            {}, {}, {}, {}, {},
-            { 
-                text: formatarSaldo(saldoAnterior), 
-                alignment: "center", 
+            {
+                text: "SALDO ANTERIOR",
+                colSpan: 6,
+                alignment: "right",
                 bold: true,
                 fontSize: 9,
-                fillColor: "#e5e7eb"
+                fillColor: "#e5e7eb",
             },
-            { text: "", colSpan: 3, fillColor: "#e5e7eb" }, {}, {}
+            {},
+            {},
+            {},
+            {},
+            {},
+            {
+                text: formatarSaldo(saldoAnterior),
+                alignment: "center",
+                bold: true,
+                fontSize: 9,
+                fillColor: "#e5e7eb",
+            },
+            { text: "", colSpan: 3, fillColor: "#e5e7eb" },
+            {},
+            {},
         ]);
     }
 
@@ -85,10 +109,10 @@ export async function GET(req: Request) {
             r.tipoAlmoco === "FIXO"
                 ? (r.almocoDuracaoMin ?? 0)
                 : r.tipoAlmoco === "DINAMICO" &&
-                  r.almocoSaidaMin !== null &&
-                  r.almocoEntradaMin !== null
-                ? r.almocoSaidaMin - r.almocoEntradaMin
-                : 0;
+                    r.almocoSaidaMin !== null &&
+                    r.almocoEntradaMin !== null
+                  ? r.almocoSaidaMin - r.almocoEntradaMin
+                  : 0;
 
         const fillColor = i % 2 === 0 ? "#ffffff" : "#f9fafb"; // Zebrado
 
@@ -96,16 +120,31 @@ export async function GET(req: Request) {
             { text: `${formatarDataBR(r.data)} (${diaDaSemana(r.data)})`, fillColor, fontSize: 9 },
             { text: minParaHora(r.entradaMin), alignment: "center", fillColor, fontSize: 9 },
             { text: minParaHora(r.saidaMin), alignment: "center", fillColor, fontSize: 9 },
-            { text: formatarDuracao(Math.max(0, almocoMin)), alignment: "center", fillColor, fontSize: 9 },
-            { text: formatarDuracao(r.jornadaPadraoDiaMin), alignment: "center", fillColor, fontSize: 9 },
-            { text: formatarDuracao(Math.max(0, r.trabalhadoMin)), alignment: "center", fillColor, fontSize: 9 },
-            { 
-                text: formatarSaldo(r.saldoDiaMin), 
-                alignment: "center", 
-                fillColor, 
+            {
+                text: formatarDuracao(Math.max(0, almocoMin)),
+                alignment: "center",
+                fillColor,
+                fontSize: 9,
+            },
+            {
+                text: formatarDuracao(r.jornadaPadraoDiaMin),
+                alignment: "center",
+                fillColor,
+                fontSize: 9,
+            },
+            {
+                text: formatarDuracao(Math.max(0, r.trabalhadoMin)),
+                alignment: "center",
+                fillColor,
+                fontSize: 9,
+            },
+            {
+                text: formatarSaldo(r.saldoDiaMin),
+                alignment: "center",
+                fillColor,
                 fontSize: 9,
                 color: r.saldoDiaMin > 0 ? "#15803d" : r.saldoDiaMin < 0 ? "#dc2626" : "#000000",
-                bold: r.saldoDiaMin !== 0
+                bold: r.saldoDiaMin !== 0,
             },
             { text: r.isFeriadoOuFds ? "Sim" : "Não", alignment: "center", fillColor, fontSize: 9 },
             { text: `${r.multiplicador}x`, alignment: "center", fillColor, fontSize: 9 },
@@ -117,19 +156,23 @@ export async function GET(req: Request) {
     for (const a of ajustes) {
         const fillColor = i % 2 === 0 ? "#ffffff" : "#f9fafb";
         bodyTable.push([
-            { text: `${formatarDataBR(a.criadoEm.toISOString().slice(0, 10))} (${diaDaSemana(a.criadoEm.toISOString().slice(0, 10))})`, fillColor, fontSize: 9 },
+            {
+                text: `${formatarDataBR(a.criadoEm.toISOString().slice(0, 10))} (${diaDaSemana(a.criadoEm.toISOString().slice(0, 10))})`,
+                fillColor,
+                fontSize: 9,
+            },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
-            { 
-                text: formatarSaldo(a.deltaMin), 
-                alignment: "center", 
-                fillColor, 
+            {
+                text: formatarSaldo(a.deltaMin),
+                alignment: "center",
+                fillColor,
                 fontSize: 9,
                 color: a.deltaMin > 0 ? "#15803d" : a.deltaMin < 0 ? "#dc2626" : "#000000",
-                bold: a.deltaMin !== 0
+                bold: a.deltaMin !== 0,
             },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
             { text: "-", alignment: "center", fillColor, fontSize: 9 },
@@ -139,30 +182,58 @@ export async function GET(req: Request) {
     }
 
     bodyTable.push([
-        { text: "TOTAIS NO PERÍODO:", colSpan: 5, alignment: "right", bold: true, margin: [0, 5, 0, 5] },
-        {}, {}, {}, {},
-        { text: formatarDuracao(totalTrabalhadoMin), alignment: "center", bold: true, margin: [0, 5, 0, 5] },
-        { 
-            text: formatarSaldo(totalSaldoDiaMin), 
-            alignment: "center", 
+        {
+            text: "TOTAIS NO PERÍODO:",
+            colSpan: 5,
+            alignment: "right",
+            bold: true,
+            margin: [0, 5, 0, 5],
+        },
+        {},
+        {},
+        {},
+        {},
+        {
+            text: formatarDuracao(totalTrabalhadoMin),
+            alignment: "center",
+            bold: true,
+            margin: [0, 5, 0, 5],
+        },
+        {
+            text: formatarSaldo(totalSaldoDiaMin),
+            alignment: "center",
             bold: true,
             color: totalSaldoDiaMin > 0 ? "#15803d" : totalSaldoDiaMin < 0 ? "#dc2626" : "#000000",
-            margin: [0, 5, 0, 5] 
+            margin: [0, 5, 0, 5],
         },
-        { text: "", colSpan: 3 }, {}, {}
+        { text: "", colSpan: 3 },
+        {},
+        {},
     ]);
 
     bodyTable.push([
-        { text: "SALDO FINAL ACUMULADO:", colSpan: 6, alignment: "right", bold: true, margin: [0, 5, 0, 5] },
-        {}, {}, {}, {}, {},
-        { 
-            text: formatarSaldo(saldoFinal), 
-            alignment: "center", 
+        {
+            text: "SALDO FINAL ACUMULADO:",
+            colSpan: 6,
+            alignment: "right",
+            bold: true,
+            margin: [0, 5, 0, 5],
+        },
+        {},
+        {},
+        {},
+        {},
+        {},
+        {
+            text: formatarSaldo(saldoFinal),
+            alignment: "center",
             bold: true,
             color: saldoFinal > 0 ? "#15803d" : saldoFinal < 0 ? "#dc2626" : "#000000",
-            margin: [0, 5, 0, 5] 
+            margin: [0, 5, 0, 5],
         },
-        { text: "", colSpan: 3 }, {}, {}
+        { text: "", colSpan: 3 },
+        {},
+        {},
     ]);
 
     const docDefinition = {
@@ -177,7 +248,18 @@ export async function GET(req: Request) {
                 style: "tableExample",
                 table: {
                     headerRows: 1,
-                    widths: ["auto", "auto", "auto", "auto", "auto", "auto", "auto", "auto", "auto", "*"],
+                    widths: [
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "auto",
+                        "*",
+                    ],
                     body: bodyTable,
                 },
                 layout: "lightHorizontalLines",
@@ -203,10 +285,11 @@ export async function GET(req: Request) {
                 color: "white",
                 fillColor: "#4f46e5", // Indigo
                 alignment: "center",
-                margin: [0, 4, 0, 4]
+                margin: [0, 4, 0, 4],
             },
         },
     };
+
 
     const pdfDoc = pdfmake.createPdf(docDefinition);
 

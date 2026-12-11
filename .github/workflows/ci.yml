@@ -53,7 +53,7 @@ jobs:
         run: npx prisma generate
 
       - name: Lint (Biome)
-        run: npx biome ci .
+        run: npx biome ci --diagnostic-level=error --max-diagnostics=200 . # TEMP: diagnóstico
 
       - name: Typecheck
         run: npx tsc --noEmit
