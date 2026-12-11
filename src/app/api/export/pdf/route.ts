@@ -1,11 +1,11 @@
 const pdfmake = require("pdfmake");
-import path from "path";
 import { NextResponse } from "next/server";
+import path from "path";
 import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
-import { formatarDuracao, formatarSaldo, formatarDataBR, diaDaSemana } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
 import { obterDadosExportacao } from "@/lib/export-service";
+import { diaDaSemana, formatarDataBR, formatarDuracao, formatarSaldo } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { minParaHora } from "@/lib/time";
 
@@ -48,7 +48,7 @@ export async function GET(req: Request) {
 
     pdfmake.setFonts(fonts);
 
-    const bodyTable: any[][] = [
+    const bodyTable: unknown[][] = [
         [
             { text: "Data", style: "tableHeader" },
             { text: "Entrada", style: "tableHeader" },
@@ -165,7 +165,7 @@ export async function GET(req: Request) {
         { text: "", colSpan: 3 }, {}, {}
     ]);
 
-    const docDefinition: any = {
+    const docDefinition = {
         pageOrientation: "landscape",
         defaultStyle: {
             font: "Roboto",

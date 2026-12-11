@@ -1,5 +1,5 @@
+import type { LancamentoSaldo, RegistroDia } from "@prisma/client";
 import { prisma } from "./prisma";
-import type { RegistroDia, LancamentoSaldo } from "@prisma/client";
 
 export interface DadosExportacao {
     saldoAnterior: number;

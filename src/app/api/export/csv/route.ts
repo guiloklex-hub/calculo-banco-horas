@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
-import { formatarDuracao, formatarSaldo, formatarDataBR } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
 import { obterDadosExportacao } from "@/lib/export-service";
+import { formatarDataBR, formatarDuracao, formatarSaldo } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { minParaHora } from "@/lib/time";
 
@@ -72,37 +72,45 @@ export async function GET(req: Request) {
                     r.almocoEntradaMin !== null
                   ? r.almocoSaidaMin - r.almocoEntradaMin
                   : 0;
-        linhas.push([
-            r.data,
-            minParaHora(r.entradaMin),
-            minParaHora(r.saidaMin),
-            r.tipoAlmoco,
-            formatarDuracao(Math.max(0, almocoMin)),
-            r.isFeriadoOuFds ? "sim" : "nao",
-            r.multiplicador,
-            r.jornadaPadraoDiaMin,
-            formatarDuracao(Math.max(0, r.trabalhadoMin)),
-            formatarSaldo(r.saldoDiaMin),
-            r.tags ?? "",
-            r.notas ?? "",
-        ].map(escapeCsv).join(","));
+        linhas.push(
+            [
+                r.data,
+                minParaHora(r.entradaMin),
+                minParaHora(r.saidaMin),
+                r.tipoAlmoco,
+                formatarDuracao(Math.max(0, almocoMin)),
+                r.isFeriadoOuFds ? "sim" : "nao",
+                r.multiplicador,
+                r.jornadaPadraoDiaMin,
+                formatarDuracao(Math.max(0, r.trabalhadoMin)),
+                formatarSaldo(r.saldoDiaMin),
+                r.tags ?? "",
+                r.notas ?? "",
+            ]
+                .map(escapeCsv)
+                .join(","),
+        );
     });
 
     ajustes.forEach((a) => {
-        linhas.push([
-            a.criadoEm.toISOString().slice(0, 10),
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            "-",
-            formatarSaldo(a.deltaMin),
-            "",
-            "AJUSTE: " + (a.descricao ?? ""),
-        ].map(escapeCsv).join(","));
+        linhas.push(
+            [
+                a.criadoEm.toISOString().slice(0, 10),
+                "-",
+                "-",
+                "-",
+                "-",
+                "-",
+                "-",
+                "-",
+                "-",
+                formatarSaldo(a.deltaMin),
+                "",
+                "AJUSTE: " + (a.descricao ?? ""),
+            ]
+                .map(escapeCsv)
+                .join(","),
+        );
     });
 
     linhas.push(`"TOTAIS DO PERÍODO",,,,,,,,,${escapeCsv(formatarSaldo(totalSaldoDiaMin))},,`);

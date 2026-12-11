@@ -2,9 +2,9 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { registrarAudit } from "@/lib/audit";
 import { exigirSessao } from "@/lib/auth";
-import { formatarDuracao, formatarSaldo, formatarDataBR, diaDaSemana } from "@/lib/format";
-import { prisma } from "@/lib/prisma";
 import { obterDadosExportacao } from "@/lib/export-service";
+import { diaDaSemana, formatarDataBR, formatarDuracao, formatarSaldo } from "@/lib/format";
+import { prisma } from "@/lib/prisma";
 import { getClientIp, rateLimit } from "@/lib/rate-limit";
 import { minParaHora } from "@/lib/time";
 
@@ -42,7 +42,7 @@ export async function GET(req: Request) {
 
     const worksheetName = ano && mes ? `${mes}-${ano}` : "Registros";
     const sheet = workbook.addWorksheet(worksheetName, {
-        views: [{ state: "frozen", ySplit: 1 }]
+        views: [{ state: "frozen", ySplit: 1 }],
     });
 
     sheet.columns = [
@@ -73,7 +73,7 @@ export async function GET(req: Request) {
     if (ano) {
         const rowAnt = sheet.addRow({
             data: "SALDO ANTERIOR",
-            saldo_dia: formatarSaldo(saldoAnterior)
+            saldo_dia: formatarSaldo(saldoAnterior),
         });
         rowAnt.font = { bold: true };
         sheet.mergeCells(`A${rowAnt.number}:G${rowAnt.number}`);
@@ -86,10 +86,10 @@ export async function GET(req: Request) {
             r.tipoAlmoco === "FIXO"
                 ? (r.almocoDuracaoMin ?? 0)
                 : r.tipoAlmoco === "DINAMICO" &&
-                  r.almocoSaidaMin !== null &&
-                  r.almocoEntradaMin !== null
-                ? r.almocoSaidaMin - r.almocoEntradaMin
-                : 0;
+                    r.almocoSaidaMin !== null &&
+                    r.almocoEntradaMin !== null
+                  ? r.almocoSaidaMin - r.almocoEntradaMin
+                  : 0;
 
         sheet.addRow({
             data: formatarDataBR(r.data),
@@ -129,11 +129,11 @@ export async function GET(req: Request) {
         if (rowNumber > 1) {
             row.alignment = { vertical: "middle" };
             // Centralizar algumas colunas
-            [2, 3, 4, 5, 6, 7, 8, 9, 10].forEach(col => {
+            [2, 3, 4, 5, 6, 7, 8, 9, 10].forEach((col) => {
                 const cell = row.getCell(col);
                 cell.alignment = { horizontal: "center", vertical: "middle" };
             });
-            
+
             // Pintar saldo
             const cellSaldo = row.getCell(8);
             if (cellSaldo.value?.toString().startsWith("+")) {
@@ -149,15 +149,15 @@ export async function GET(req: Request) {
     const totalRow = sheet.addRow({
         data: "TOTAIS NO PERÍODO:",
         trabalhado: formatarDuracao(totalTrabalhadoMin),
-        saldo_dia: formatarSaldo(totalSaldoDiaMin)
+        saldo_dia: formatarSaldo(totalSaldoDiaMin),
     });
-    
+
     totalRow.font = { bold: true };
     totalRow.getCell("data").alignment = { horizontal: "right" };
     sheet.mergeCells(`A${totalRow.number}:F${totalRow.number}`);
     totalRow.getCell("trabalhado").alignment = { horizontal: "center" };
     totalRow.getCell("saldo_dia").alignment = { horizontal: "center" };
-    
+
     const cellTotalSaldo = totalRow.getCell("saldo_dia");
     if (totalSaldoDiaMin > 0) {
         cellTotalSaldo.font = { color: { argb: "FF15803D" }, bold: true };
@@ -167,7 +167,7 @@ export async function GET(req: Request) {
 
     const finalRow = sheet.addRow({
         data: "SALDO FINAL ACUMULADO:",
-        saldo_dia: formatarSaldo(saldoFinal)
+        saldo_dia: formatarSaldo(saldoFinal),
     });
     finalRow.font = { bold: true };
     finalRow.getCell("data").alignment = { horizontal: "right" };
