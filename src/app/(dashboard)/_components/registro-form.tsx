@@ -51,7 +51,9 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
     const [tipoAlmoco, setTipoAlmoco] = useState<"FIXO" | "DINAMICO" | "SEM_ALMOCO">(
         base?.tipoAlmoco ?? "FIXO",
     );
-    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number | "">(base?.almocoDuracaoMin ?? 60);
+    const [almocoDuracaoMin, setAlmocoDuracaoMin] = useState<number | "">(
+        base?.almocoDuracaoMin ?? 60,
+    );
     const [almocoEntradaHora, setAlmocoEntradaHora] = useState(
         base?.almocoEntradaMin !== null && base?.almocoEntradaMin !== undefined
             ? minParaHora(base.almocoEntradaMin)
@@ -81,7 +83,7 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                 entradaHora,
                 saidaHora,
                 tipoAlmoco,
-                almocoDuracaoMin: tipoAlmoco === "FIXO" ? (Number(almocoDuracaoMin) || 0) : null,
+                almocoDuracaoMin: tipoAlmoco === "FIXO" ? Number(almocoDuracaoMin) || 0 : null,
                 almocoEntradaHora: tipoAlmoco === "DINAMICO" ? almocoEntradaHora : null,
                 almocoSaidaHora: tipoAlmoco === "DINAMICO" ? almocoSaidaHora : null,
                 isFeriadoOuFds,
@@ -136,7 +138,9 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                         max={1440}
                         step={5}
                         value={jornadaPadrao}
-                        onChange={(e) => setJornadaPadrao(e.target.value === "" ? "" : Number(e.target.value))}
+                        onChange={(e) =>
+                            setJornadaPadrao(e.target.value === "" ? "" : Number(e.target.value))
+                        }
                         required
                     />
                 </div>
@@ -191,7 +195,9 @@ export function RegistroForm({ jornadaPadraoMin, inicial, prefill, onSucesso }: 
                         min={0}
                         max={720}
                         value={almocoDuracaoMin}
-                        onChange={(e) => setAlmocoDuracaoMin(e.target.value === "" ? "" : Number(e.target.value))}
+                        onChange={(e) =>
+                            setAlmocoDuracaoMin(e.target.value === "" ? "" : Number(e.target.value))
+                        }
                         required
                     />
                 </div>

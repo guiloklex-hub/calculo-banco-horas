@@ -1,5 +1,5 @@
+import type { LancamentoSaldo, RegistroDia } from "@prisma/client";
 import { prisma } from "./prisma";
-import type { RegistroDia, LancamentoSaldo } from "@prisma/client";
 
 export interface DadosExportacao {
     saldoAnterior: number;
@@ -11,7 +11,10 @@ export interface DadosExportacao {
     saldoFinal: number; // Saldo Anterior + totalSaldoDiaMin + totalAjustesMin
 }
 
-export async function obterDadosExportacao(ano: string | null, mes: string | null): Promise<DadosExportacao> {
+export async function obterDadosExportacao(
+    ano: string | null,
+    mes: string | null,
+): Promise<DadosExportacao> {
     let whereRegistros = {};
     let inicioDoPeriodo: Date | null = null;
     let fimDoPeriodo: Date | null = null;

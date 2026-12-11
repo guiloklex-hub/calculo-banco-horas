@@ -21,12 +21,15 @@ export function AjusteForm() {
             toast.error("Descrição é obrigatória.");
             return;
         }
-        
+
         const deltaValue = Number(deltaAbs) || 0;
         const finalDeltaMin = tipoAjuste === "positivo" ? deltaValue : -deltaValue;
 
         setCarregando(true);
-        const r = await criarAjusteManualAction({ deltaMin: finalDeltaMin, descricao: descricao.trim() });
+        const r = await criarAjusteManualAction({
+            deltaMin: finalDeltaMin,
+            descricao: descricao.trim(),
+        });
         setCarregando(false);
         if (!r.sucesso) {
             toast.error(r.mensagem ?? "Erro.");
@@ -67,7 +70,9 @@ export function AjusteForm() {
                     id="delta"
                     type="number"
                     value={deltaAbs}
-                    onChange={(e) => setDeltaAbs(e.target.value === "" ? "" : Number(e.target.value))}
+                    onChange={(e) =>
+                        setDeltaAbs(e.target.value === "" ? "" : Number(e.target.value))
+                    }
                     required
                     min={0}
                     max={100000}
