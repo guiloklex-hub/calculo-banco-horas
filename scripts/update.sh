@@ -23,17 +23,22 @@ command -v git >/dev/null || die "git não encontrado."
 git rev-parse --show-toplevel >/dev/null 2>&1 || die "Não estou dentro de um repositório git."
 
 # 2. Backup do DB
-if [ -f "prisma/dev.db" ]; then
+# Com o DATABASE_URL padrão (file:./prisma/dev.db) o arquivo fica em
+# prisma/prisma/dev.db, porque o caminho é relativo à pasta prisma/.
+for DB in "prisma/prisma/dev.db" "prisma/dev.db"; do
+    [ -f "$DB" ] || continue
     mkdir -p prisma/backups
     STAMP=$(date +%Y%m%d-%H%M%S)
-    BACKUP="prisma/backups/dev.db.${STAMP}"
-    log "Fazendo backup de prisma/dev.db → ${BACKUP}"
-    cp prisma/dev.db "${BACKUP}"
+    BACKUP="prisma/backups/$(echo "$DB" | tr '/' '_').${STAMP}"
+    log "Fazendo backup de ${DB} → ${BACKUP}"
+    cp "$DB" "${BACKUP}"
     ok "Backup criado"
+done
 
-    # Mantém apenas os 10 backups mais recentes
-    ls -1t prisma/backups/dev.db.* 2>/dev/null | tail -n +11 | xargs -r rm -f
-fi
+# Mantém apenas os 10 backups mais recentes de cada arquivo
+for PREFIXO in "prisma/backups/prisma_prisma_dev.db." "prisma/backups/prisma_dev.db." "prisma/backups/dev.db."; do
+    ls -1t "${PREFIXO}"* 2>/dev/null | tail -n +11 | xargs -r rm -f
+done
 
 # 3. Verifica estado do repo
 if [ -n "$(git status --porcelain)" ]; then
@@ -59,7 +64,7 @@ ok "Dependências atualizadas"
 # 6. Schema do banco (idempotente)
 log "Aplicando schema mais recente (prisma db push)..."
 npx prisma generate
-npx prisma db push --skip-generate
+npx prisma db push
 ok "Schema sincronizado"
 
 # 7. Build

@@ -1,14 +1,15 @@
 // Banco de Horas Pessoal — schema Prisma (SQLite)
 // Toda alteração aqui exige: npx prisma db push && npx prisma generate.
+// O caminho do arquivo .db é resolvido em src/lib/database-url.ts.
 
 generator client {
-  provider        = "prisma-client-js"
-  previewFeatures = []
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
+// A URL do banco fica em prisma.config.ts (Prisma 7).
 datasource db {
   provider = "sqlite"
-  url      = env("DATABASE_URL")
 }
 
 // Singleton com as configurações globais do usuário único.

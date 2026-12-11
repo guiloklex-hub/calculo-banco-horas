@@ -1,6 +1,6 @@
 /**
  * Tipos compartilhados de domínio.
- * Os tipos do Prisma vêm de @prisma/client.
+ * Os tipos do Prisma vêm de @/generated/prisma/client.
  */
 
 export type TipoAlmoco = "FIXO" | "DINAMICO" | "SEM_ALMOCO";
