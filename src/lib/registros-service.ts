@@ -10,7 +10,7 @@
  * os lançamentos, independente de ordem de inserção ou drift de criadoEm.
  */
 
-import { Prisma } from "@prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { calcularJornada, type TipoAlmoco } from "./calculo";
 import { logger } from "./logger";
 import { prisma } from "./prisma";

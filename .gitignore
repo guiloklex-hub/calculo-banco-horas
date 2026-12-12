@@ -41,6 +41,9 @@ prisma/dev.db-shm
 prisma/backups/
 prisma/migrations/
 
+# cliente do prisma (gerado por prisma generate)
+src/generated/
+
 # pwa (gerado a partir de src/app/sw.ts)
 public/sw.js
 public/sw.js.map

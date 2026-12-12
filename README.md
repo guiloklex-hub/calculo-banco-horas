@@ -125,7 +125,7 @@ Tudo vai em `.env` na raiz. Veja `.env.example`.
 
 | Variável | Default | O que faz |
 |---|---|---|
-| `DATABASE_URL` | `file:./prisma/dev.db?connection_limit=1&socket_timeout=10` | Caminho do SQLite. `connection_limit=1` é importante para evitar locks em escrita. |
+| `DATABASE_URL` | `file:./prisma/dev.db?connection_limit=1&socket_timeout=10` | Caminho do SQLite. Um caminho relativo é resolvido a partir da pasta `prisma/` (como no Prisma 6), então o padrão abre `prisma/prisma/dev.db`. Os parâmetros de query são ignorados desde o Prisma 7. |
 | `JWT_SECRET` | (vazio) | Segredo HS256 da sessão. **Gere com `openssl rand -hex 32`.** Trocar invalida sessões existentes. |
 | `PORT` | `3011` | Porta HTTP. |
 | `APP_ORIGIN` | `localhost:3011,127.0.0.1:3011` | Hosts permitidos em Server Actions (CSRF same-origin). |

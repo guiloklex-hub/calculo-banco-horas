@@ -62,7 +62,7 @@ npx prisma generate
 ok "Prisma Client gerado"
 
 log "Aplicando schema ao SQLite..."
-npx prisma db push --skip-generate
+npx prisma db push
 ok "Schema aplicado"
 
 # 6. Seed (idempotente)
